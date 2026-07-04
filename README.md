@@ -56,10 +56,10 @@ ZMK config repos (34 and 32|30) include GitHub Actions CI — fork and push to b
 
 Schematic reference images and KiCad source files are in [`kicad/`](./kicad).
 
-| Board | Schematic | KiCad Source |
-|---|---|---|
-| Dinkey 34 | [`kicad/dinkey_34/schematic.png`](./kicad/dinkey_34/schematic.png) | — |
-| Dinkey 32\|30 | [`kicad/dinkey_32_30/schematic.png`](./kicad/dinkey_32_30/schematic.png) | [`dinkey_32_30_v1.kicad_sch`](./kicad/dinkey_32_30/dinkey_32_30_v1.kicad_sch) |
+| Board | Schematic |
+|---|---|
+| Dinkey 34 | [`kicad/dinkey_34/schematic.png`](./kicad/dinkey_34/schematic.png) |
+| Dinkey 32\|30 | [`kicad/dinkey_32_30/schematic.png`](./kicad/dinkey_32_30/schematic.png) |
 
 
 ---
