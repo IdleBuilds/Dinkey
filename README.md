@@ -26,9 +26,7 @@ Open-source split keyboard series by [Idle Builds](https://idlebuilds.com). Colu
 |---|---|---|
 | Dinkey 34 | 34 | 3×5 column stagger + 2 thumb keys per side |
 | Dinkey 32\|30 | 30–32 | 3×5 column stagger + 2 thumb keys + modular 4th pinky column |
-| Dinkey 36 | 36 | 3×6 column stagger + 2 thumb keys per side *(not currently listed)* |
-| Dinkey 42 | 42 | 3×6 column stagger + 3 thumb keys per side *(not currently listed)* |
-| Dinkey 52 | 52 | 4×6 column stagger + 4 thumb keys per side *(not currently listed)* |
+
 
 ### Dinkey 32|30 — Modular Pinky Column
 
@@ -42,13 +40,13 @@ The 32|30 PCB has a 4th pinky column wired to accept one or two switches. Popula
 |---|---|---|---|
 | Dinkey 34 | [zmk-config-dinkey_34](https://github.com/IdleBuilds/zmk-config-dinkey_34) | [`qmk/dinkey34/`](./qmk/dinkey34) | [`vial-qmk/dinkey34/`](./vial-qmk/dinkey34) |
 | Dinkey 32\|30 | [zmk-config-dinkey_32_30](https://github.com/IdleBuilds/zmk-config-dinkey_32_30) | [`qmk/dinkey32_30/`](./qmk/dinkey32_30) | [`vial-qmk/dinkey32_30/`](./vial-qmk/dinkey32_30) |
-| Dinkey 36–52 | [`zmk/`](./zmk) | [`qmk/`](./qmk) | [`vial-qmk/`](./vial-qmk) *(not currently listed)* |
+
 
 The 34 and 32|30 have separate firmware — different PCB routing produces different physical layout definitions for ZMK Studio. The repos are not interchangeable.
 
 ZMK config repos (34 and 32|30) include GitHub Actions CI — fork and push to build firmware without a local toolchain. See each repo's README for flashing instructions.
 
-**QMK PR status:** Pending upstream merge. Until merged, copy the board folder from `qmk/` into your local QMK installation under `keyboards/idlebuilds/`. Full instructions: [`qmk/README.md`](./qmk/README.md).
+**QMK PR status:** Dinkey 34 merged into QMK main. Dinkey 32|30 PR pending merge. Until merged, copy the board folder from `qmk/` into your local QMK installation under `keyboards/idlebuilds/`. Full instructions: [`qmk/README.md`](./qmk/README.md).
 
 **Vial PR status:** Pending upstream merge. Same process from `vial-qmk/`. Full instructions: [`vial-qmk/README.md`](./vial-qmk/README.md).
 
@@ -56,14 +54,13 @@ ZMK config repos (34 and 32|30) include GitHub Actions CI — fork and push to b
 
 ## Schematics
 
-Schematic reference images are in [`kicad/`](./kicad). KiCad source files are not included in this repo.
+Schematic reference images and KiCad source files are in [`kicad/`](./kicad).
 
-| Board | Schematic |
-|---|---|
-| Dinkey 34 | [`kicad/dinkey_34/schematic.png`](./kicad/dinkey_34/schematic.png) |
-| Dinkey 36 | [`kicad/dinkey_36/schematic.png`](./kicad/dinkey_36/schematic.png) |
-| Dinkey 42 | [`kicad/dinkey_42/schematic.png`](./kicad/dinkey_42/schematic.png) |
-| Dinkey 52 | [`kicad/dinkey_52/schematic.png`](./kicad/dinkey_52/schematic.png) |
+| Board | Schematic | KiCad Source |
+|---|---|---|
+| Dinkey 34 | [`kicad/dinkey_34/schematic.png`](./kicad/dinkey_34/schematic.png) | — |
+| Dinkey 32\|30 | [`kicad/dinkey_32_30/schematic.png`](./kicad/dinkey_32_30/schematic.png) | [`dinkey_32_30_v1.kicad_sch`](./kicad/dinkey_32_30/dinkey_32_30_v1.kicad_sch) |
+
 
 ---
 
@@ -90,6 +87,7 @@ Schematic reference images are in [`kicad/`](./kicad). KiCad source files are no
 ```
 kicad/
   dinkey_34/          ← Schematic PNG
+  dinkey_32_30/       ← Schematic PNG + KiCad source
   dinkey_36/          ← Schematic PNG
   dinkey_42/          ← Schematic PNG
   dinkey_52/          ← Schematic PNG
@@ -97,22 +95,13 @@ qmk/
   README.md           ← Setup and flashing instructions
   dinkey34/           ← QMK keyboard definition
   dinkey32_30/        ← QMK keyboard definition
-  dinkey36/           ← (not currently listed)
-  dinkey42/           ← (not currently listed)
-  dinkey52/           ← (not currently listed)
 vial-qmk/
   README.md           ← Setup and flashing instructions
   dinkey34/           ← Vial keyboard definition
   dinkey32_30/        ← Vial keyboard definition
-  dinkey36/           ← (not currently listed)
-  dinkey42/           ← (not currently listed)
-  dinkey52/           ← (not currently listed)
 zmk/
   zmk-config-dinkey_34/     ← ZMK source (see standalone repo above)
   zmk-config-dinkey_32_30/  ← ZMK source (see standalone repo above)
-  zmk-config-dinkey_36/     ← (not currently listed)
-  zmk-config-dinkey_42/     ← (not currently listed)
-  zmk-config-dinkey_52/     ← (not currently listed)
 docs/images/          ← Board photos
 assets/               ← ZMK Studio screenshots
 ```
