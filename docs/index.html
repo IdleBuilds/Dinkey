@@ -509,8 +509,8 @@
       <div class="header-left">
         <div class="brand-title">IDLE BUILDS</div>
         <div class="tab-switcher" role="tablist" aria-label="Dinkey interactive tools">
-          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overlay">Layout Overlay</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="keymap">Keymap &amp; Combos</button>
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="keymap">Keymap &amp; Combos</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="overlay">Layout Overlay</button>
         </div>
       </div>
       <a class="back-link" href="https://www.idlebuilds.com" target="_top">&larr; idlebuilds.com</a>
@@ -519,7 +519,7 @@
     <!-- ========================================================= -->
     <!-- TAB 1: LAYOUT OVERLAY COMPARATOR                          -->
     <!-- ========================================================= -->
-    <section id="panel-overlay" class="tab-panel active" role="tabpanel">
+    <section id="panel-overlay" class="tab-panel" role="tabpanel">
       <div class="controls">
         <div class="controls-left">
           <div class="control-group">
@@ -580,7 +580,7 @@
     <!-- ========================================================= -->
     <!-- TAB 2: KEYMAP & COMBOS VISUALIZER                         -->
     <!-- ========================================================= -->
-    <section id="panel-keymap" class="tab-panel" role="tabpanel">
+    <section id="panel-keymap" class="tab-panel active" role="tabpanel">
       <div class="controls">
         <div class="controls-left">
           <div class="control-group">
@@ -677,7 +677,7 @@
   }
 
   const state = {
-    tab: params.get('tab') === 'keymap' ? 'keymap' : 'overlay',
+    tab: params.get('tab') === 'overlay' ? 'overlay' : 'keymap',
     model: ['dinkey32', 'dinkey30', 'dinkey34'].includes(params.get('model')) ? params.get('model') : 'dinkey32',
     // Overlay tab
     compare: 'corne',
@@ -1292,7 +1292,6 @@
         if (pinnedComboId === c.id) {
           pinnedComboId = null;
           state.activeComboId = null;
-    pinnedComboId = null;
           descEl.textContent = 'See how 2-key chords replace pinky reach on 30–34 keys';
         } else {
           pinnedComboId = c.id;
