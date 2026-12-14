@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinkey Layout Comparator — IDLE BUILDS</title>
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #181818;
+    --surface-hover: #222222;
+    --border: #2a2a2a;
+    --text: #ededed;
+    --text-muted: #8a8a8a;
+    --accent: #2ecc71;
+    --accent-dim: rgba(46, 204, 113, 0.14);
+    --accent-border: rgba(46, 204, 113, 0.45);
+    --compare: #7a7a7a;
+    --warn: #e06c75;
+    --font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 18px 44px;
+  }
+
+  body.is-embedded {
+    padding: 12px;
+    min-height: auto;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 920px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  body.is-embedded header .back-link {
+    display: none;
+  }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .back-link:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  button.pill {
+    appearance: none;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 11px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button.pill:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  button.pill.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 16px 14px;
+    position: relative;
+  }
+
+  .svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  svg#board {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .swatch-dinkey {
+    background: rgba(46, 204, 113, 0.18);
+    border: 1.5px solid var(--accent);
+  }
+
+  .swatch-compare {
+    background: rgba(130, 130, 130, 0.10);
+    border: 1.5px dashed var(--compare);
+  }
+
+  .swatch-align {
+    width: 14px;
+    height: 0;
+    border-top: 2px dashed var(--accent);
+  }
+
+  .info-strip {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .info-box h3 {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .info-box p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 600px) {
+    .controls {
+      padding: 12px;
+      gap: 12px;
+    }
+    button.pill {
+      font-size: 0.73rem;
+      padding: 5px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-title">IDLE BUILDS // Layout Comparator</div>
+        <div class="brand-sub">True-proportion left-half overlay aligned on the index home key (F)</div>
+      </div>
+      <a class="back-link" href="https://www.idlebuilds.com" target="_top">&larr; idlebuilds.com</a>
+    </header>
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">Dinkey Model</span>
+        <div class="btn-row" id="model-group">
+          <button class="pill active" data-model="dinkey32">Dinkey 32</button>
+          <button class="pill" data-model="dinkey30">Dinkey 30</button>
+          <button class="pill" data-model="dinkey34">Dinkey 34</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Compare Against</span>
+        <div class="btn-row" id="compare-group">
+          <button class="pill active" data-compare="corne">Corne (5-Col)</button>
+          <button class="pill" data-compare="ferris">Ferris Sweep</button>
+          <button class="pill" data-compare="none">None</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Guides</span>
+        <div class="btn-row" id="guides-group">
+          <button class="pill active" id="toggle-align">Index-Thumb Line</button>
+          <button class="pill active" id="toggle-combos">Combo Zone</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div class="svg-wrap">
+        <svg id="board" viewBox="0 0 820 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive split keyboard layout overlay comparing Dinkey with Corne and Ferris Sweep"></svg>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch swatch-dinkey"></span><span id="legend-dinkey">Dinkey 32</span></span>
+          <span class="legend-item" id="legend-compare-wrap"><span class="swatch swatch-compare"></span><span id="legend-compare">Corne (5-Col)</span></span>
+          <span class="legend-item" id="legend-align-wrap"><span class="swatch swatch-align"></span>Index-to-Thumb Axis (0&deg;)</span>
+        </div>
+        <span>Aligned at Home Index (F)</span>
+      </div>
+    </div>
+
+    <div class="info-strip">
+      <div class="info-box">
+        <h3>2-Key Thumb Cluster</h3>
+        <p>Inner thumb sits at 0&deg; directly under the inner index column for effortless combos and zero outer overextension.</p>
+      </div>
+      <div class="info-box">
+        <h3>Modular Pinky (32/30)</h3>
+        <p id="pinky-note">Run two canted pinky keys for 32 keys, or pull two switches to run a single uncanted pinky key at 30 keys—same PCB.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Auto-detect iframe embedding
+  if (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')) {
+    document.body.classList.add('is-embedded');
+  }
+
+  const state = {
+    model: 'dinkey32',
+    compare: 'corne',
+    showAlign: true,
+    showCombos: true
+  };
+
+  // 1u in SVG px (Choc proportion: 18mm x 17mm scaled cleanly)
+  const UX = 66;
+  const UY = 62;
+  const KW = 60;
+  const KH = 56;
+  const OX = 95;
+  const OY = 42;
+
+  // Shared core columns (Ring, Middle, Index, Inner Index) from vial.json
+  // Index Home Key sits at (x=3, y=1.25)
+  const DINKEY_CORE = [
+    // Ring (col 1)
+    { x: 1, y: 0.25, r: 0 },
+    { x: 1, y: 1.25, r: 0, label: 'S' },
+    { x: 1, y: 2.25, r: 0 },
+    // Middle (col 2)
+    { x: 2, y: 0.00, r: 0 },
+    { x: 2, y: 1.00, r: 0, label: 'D' },
+    { x: 2, y: 2.00, r: 0 },
+    // Index (col 3) — Alignment Anchor at (3, 1.25)
+    { x: 3, y: 0.25, r: 0 },
+    { x: 3, y: 1.25, r: 0, label: 'F', anchor: true },
+    { x: 3, y: 2.25, r: 0 },
+    // Inner Index (col 4)
+    { x: 4, y: 0.50, r: 0 },
+    { x: 4, y: 1.50, r: 0 },
+    { x: 4, y: 2.50, r: 0 },
+    // 2-key Thumb Cluster: Inner thumb locked to 0° directly under col 4
+    { x: 4.00, y: 3.60, r: 0, thumb: true, innerThumb: true },
+    { x: 5.08, y: 3.82, r: 15, thumb: true }
+  ];
+
+  const PINKY_VARIANTS = {
+    dinkey32: [
+      { x: -0.05, y: 1.15, r: -10, pinky: true },
+      { x: -0.05, y: 2.15, r: -10, pinky: true }
+    ],
+    dinkey30: [
+      { x: 0.00, y: 1.55, r: 0, h: 1.15, pinky: true, label: 'A' }
+    ],
+    dinkey34: [
+      { x: 0, y: 1.00, r: 0, pinky: true },
+      { x: 0, y: 2.00, r: 0, pinky: true, label: 'A' },
+      { x: 0, y: 3.00, r: 0, pinky: true }
+    ]
+  };
+
+  // Competitor boards aligned so their Home Index key is ALSO at (x=3, y=1.25)
+  const COMPARE_BOARDS = {
+    corne: {
+      name: 'Corne (5-Col)',
+      keys: [
+        // Pinky
+        { x: 0, y: 0.375, r: 0 }, { x: 0, y: 1.375, r: 0 }, { x: 0, y: 2.375, r: 0 },
+        // Ring
+        { x: 1, y: 0.125, r: 0 }, { x: 1, y: 1.125, r: 0 }, { x: 1, y: 2.125, r: 0 },
+        // Middle
+        { x: 2, y: 0.00, r: 0 },  { x: 2, y: 1.00, r: 0 },  { x: 2, y: 2.00, r: 0 },
+        // Index (Anchor at 3, 1.25)
+        { x: 3, y: 0.25, r: 0 },  { x: 3, y: 1.25, r: 0 },  { x: 3, y: 2.25, r: 0 },
+        // Inner Index
+        { x: 4, y: 0.375, r: 0 }, { x: 4, y: 1.375, r: 0 }, { x: 4, y: 2.375, r: 0 },
+        // 3-Key Thumb Cluster (outer 3rd key reaches far out)
+        { x: 2.75, y: 3.55, r: 0 },
+        { x: 3.85, y: 3.68, r: 12 },
+        { x: 5.02, y: 3.98, r: 24, h: 1.5, outerReach: true }
+      ]
+    },
+    ferris: {
+      name: 'Ferris Sweep',
+      keys: [
+        // Heavy pinky stagger
+        { x: 0, y: 0.85, r: 0 }, { x: 0, y: 1.85, r: 0 }, { x: 0, y: 2.85, r: 0 },
+        // Ring
+        { x: 1, y: 0.10, r: 0 }, { x: 1, y: 1.10, r: 0 }, { x: 1, y: 2.10, r: 0 },
+        // Middle
+        { x: 2, y: -0.12, r: 0 }, { x: 2, y: 0.88, r: 0 }, { x: 2, y: 1.88, r: 0 },
+        // Index (Anchor at 3, 1.25)
+        { x: 3, y: 0.25, r: 0 }, { x: 3, y: 1.25, r: 0 }, { x: 3, y: 2.25, r: 0 },
+        // Inner Index
+        { x: 4, y: 0.45, r: 0 }, { x: 4, y: 1.45, r: 0 }, { x: 4, y: 2.45, r: 0 },
+        // 2-Key Tucked Thumb
+        { x: 3.55, y: 3.55, r: 12 },
+        { x: 4.65, y: 3.88, r: 25 }
+      ]
+    }
+  };
+
+  function keyCenter(k) {
+    const h = k.h || 1;
+    const w = k.w || 1;
+    return {
+      cx: OX + (k.x + w / 2) * UX,
+      cy: OY + (k.y + h / 2) * UY,
+      pw: w * KW,
+      ph: h * KH
+    };
+  }
+
+  function svgEl(tag, attrs = {}, text = null) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    if (text !== null) el.textContent = text;
+    return el;
+  }
+
+  function render() {
+    const svg = document.getElementById('board');
+    svg.innerHTML = '';
+
+    // Subtle dot grid background
+    const defs = svgEl('defs');
+    const pat = svgEl('pattern', { id: 'grid', width: 24, height: 24, patternUnits: 'userSpaceOnUse' });
+    pat.appendChild(svgEl('circle', { cx: 12, cy: 12, r: 0.9, fill: '#262626' }));
+    defs.appendChild(pat);
+    svg.appendChild(defs);
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 820, height: 460, fill: 'url(#grid)' }));
+
+    // 1. Comparison Board Layer (underneath)
+    if (state.compare !== 'none') {
+      const comp = COMPARE_BOARDS[state.compare];
+      const gComp = svgEl('g', { id: 'layer-compare' });
+      comp.keys.forEach(k => {
+        const { cx, cy, pw, ph } = keyCenter(k);
+        const rect = svgEl('rect', {
+          x: cx - pw / 2,
+          y: cy - ph / 2,
+          width: pw,
+          height: ph,
+          rx: 5,
+          fill: k.outerReach ? 'rgba(224, 108, 117, 0.10)' : 'rgba(130, 130, 130, 0.07)',
+          stroke: k.outerReach ? '#e06c75' : '#6e6e6e',
+          'stroke-width': k.outerReach ? 1.5 : 1.25,
+          'stroke-dasharray': '4 3',
+          transform: k.r ? `rotate(${k.r} ${cx} ${cy})` : ''
+        });
+        gComp.appendChild(rect);
+      });
+      svg.appendChild(gComp);
+    }
+
+    // 2. Combo Zone Highlight (behind Dinkey keys)
+    if (state.showCombos) {
+      const gCombo = svgEl('g', { id: 'layer-combos' });
+      const t1 = keyCenter({ x: 4.00, y: 3.60 });
+      const t2 = keyCenter({ x: 5.08, y: 3.82 });
+      const midX = (t1.cx + t2.cx) / 2;
+      const midY = (t1.cy + t2.cy) / 2;
+
+      gCombo.appendChild(svgEl('rect', {
+        x: midX - 78,
+        y: midY - 38,
+        width: 156,
+        height: 76,
+        rx: 38,
+        fill: 'rgba(46, 204, 113, 0.11)',
+        stroke: 'rgba(46, 204, 113, 0.55)',
+        'stroke-width': 1.5,
+        transform: `rotate(10 ${midX} ${midY})`
+      }));
+      svg.appendChild(gCombo);
+    }
+
+    // 3. Dinkey Keys Layer
+    const dinkeyKeys = [...PINKY_VARIANTS[state.model], ...DINKEY_CORE];
+    const gDinkey = svgEl('g', { id: 'layer-dinkey' });
+
+    dinkeyKeys.forEach(k => {
+      const { cx, cy, pw, ph } = keyCenter(k);
+      const isThumb = !!k.thumb;
+      const rect = svgEl('rect', {
+        x: cx - pw / 2,
+        y: cy - ph / 2,
+        width: pw,
+        height: ph,
+        rx: 5,
+        fill: isThumb ? 'rgba(46, 204, 113, 0.20)' : 'rgba(20, 24, 22, 0.85)',
+        stroke: isThumb || k.pinky ? '#2ecc71' : '#e5e5e5',
+        'stroke-width': isThumb ? 2 : 1.6,
+        transform: k.r ? `rotate(${k.r} ${cx} ${cy})` : ''
+      });
+      gDinkey.appendChild(rect);
+
+      // Home-row homing bar on F
+      if (k.anchor) {
+        gDinkey.appendChild(svgEl('line', {
+          x1: cx - 8, y1: cy + 16, x2: cx + 8, y2: cy + 16,
+          stroke: '#2ecc71', 'stroke-width': 2, 'stroke-linecap': 'round'
+        }));
+      }
+
+      // Subtle center dot on inner thumb
+      if (k.innerThumb) {
+        gDinkey.appendChild(svgEl('circle', {
+          cx, cy, r: 3, fill: '#2ecc71'
+        }));
+      }
+    });
+    svg.appendChild(gDinkey);
+
+    // 4. Index-to-Thumb Alignment Guide + Callouts
+    const gNotes = svgEl('g', { id: 'layer-notes', 'font-family': 'JetBrains Mono, Menlo, monospace' });
+
+    if (state.showAlign) {
+      const col4X = OX + 4.5 * UX;
+      gNotes.appendChild(svgEl('line', {
+        x1: col4X, y1: 52, x2: col4X, y2: 340,
+        stroke: '#2ecc71',
+        'stroke-width': 1.6,
+        'stroke-dasharray': '5 4',
+        opacity: 0.85
+      }));
+
+      // Callout right side: Alignment
+      const lx = 545;
+      gNotes.appendChild(svgEl('line', {
+        x1: col4X + 6, y1: 112, x2: lx - 10, y2: 112,
+        stroke: '#2ecc71', 'stroke-width': 1, opacity: 0.7
+      }));
+      gNotes.appendChild(svgEl('circle', { cx: col4X, cy: 112, r: 3, fill: '#2ecc71' }));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 108, fill: '#2ecc71', 'font-size': 12, 'font-weight': 600 }, 'INDEX-ALIGNED INNER THUMB (0°)'));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 125, fill: '#9a9a9a', 'font-size': 11 }, 'Sits directly below inner index column'));
+    }
+
+    if (state.showCombos) {
+      const lx = 545;
+      gNotes.appendChild(svgEl('line', {
+        x1: 500, y1: 292, x2: lx - 10, y2: 292,
+        stroke: '#2ecc71', 'stroke-width': 1, opacity: 0.7
+      }));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 288, fill: '#ededed', 'font-size': 12, 'font-weight': 600 }, '2-KEY THUMB COMBO ZONE'));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 305, fill: '#9a9a9a', 'font-size': 11 }, 'Natural chords without thumb stretch'));
+    }
+
+    if (state.compare === 'corne') {
+      const lx = 545;
+      gNotes.appendChild(svgEl('line', {
+        x1: 472, y1: 356, x2: lx - 10, y2: 356,
+        stroke: '#e06c75', 'stroke-width': 1, opacity: 0.85
+      }));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 352, fill: '#e06c75', 'font-size': 12, 'font-weight': 600 }, 'REMOVED 3RD THUMB KEY'));
+      gNotes.appendChild(svgEl('text', { x: lx, y: 369, fill: '#9a9a9a', 'font-size': 11 }, 'Eliminates Corne outer-key overextension'));
+    }
+
+    // Pinky badge on left
+    const pinkyLabel = state.model === 'dinkey32'
+      ? '32-KEY: 2 CANTED PINKY KEYS'
+      : state.model === 'dinkey30'
+      ? '30-KEY: 1 UNCANTED PINKY KEY'
+      : '34-KEY: STANDARD 3-KEY PINKY';
+    gNotes.appendChild(svgEl('text', { x: 95, y: 422, fill: '#2ecc71', 'font-size': 11.5, 'font-weight': 600 }, pinkyLabel));
+
+    svg.appendChild(gNotes);
+
+    // Update legend & dynamic note
+    const modelNames = { dinkey32: 'Dinkey 32 (32/30 PCB)', dinkey30: 'Dinkey 30 (32/30 PCB)', dinkey34: 'Dinkey 34' };
+    document.getElementById('legend-dinkey').textContent = modelNames[state.model];
+
+    const compWrap = document.getElementById('legend-compare-wrap');
+    if (state.compare === 'none') {
+      compWrap.style.display = 'none';
+    } else {
+      compWrap.style.display = 'inline-flex';
+      document.getElementById('legend-compare').textContent = COMPARE_BOARDS[state.compare].name;
+    }
+
+    document.getElementById('legend-align-wrap').style.display = state.showAlign ? 'inline-flex' : 'none';
+
+    const pinkyNote = document.getElementById('pinky-note');
+    if (state.model === 'dinkey34') {
+      pinkyNote.textContent = 'Full 3-key pinky column to keep a standard QWERTY layout without compromise.';
+    } else if (state.model === 'dinkey30') {
+      pinkyNote.textContent = 'Single uncanted pinky position leaves room for a larger, easier-to-hit key—no new PCB required.';
+    } else {
+      pinkyNote.textContent = 'Start with two canted pinky keys (32), then remove two switches later to try 30 keys on the same PCB.';
+    }
+  }
+
+  // Event listeners
+  document.querySelectorAll('#model-group .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#model-group .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.model = btn.dataset.model;
+      render();
+    });
+  });
+
+  document.querySelectorAll('#compare-group .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#compare-group .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.compare = btn.dataset.compare;
+      render();
+    });
+  });
+
+  document.getElementById('toggle-align').addEventListener('click', (e) => {
+    state.showAlign = !state.showAlign;
+    e.currentTarget.classList.toggle('active', state.showAlign);
+    render();
+  });
+
+  document.getElementById('toggle-combos').addEventListener('click', (e) => {
+    state.showCombos = !state.showCombos;
+    e.currentTarget.classList.toggle('active', state.showCombos);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
